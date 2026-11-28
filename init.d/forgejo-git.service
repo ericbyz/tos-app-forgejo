@@ -6,16 +6,16 @@ StartLimitIntervalSec=60
 
 [Service]
 Type=simple
-User=forgejo
-Group=forgejo
-Environment=HOME=/var/lib/forgejo
-Environment=FORGEJO_WORK_DIR=/var/lib/forgejo
-WorkingDirectory=/var/lib/forgejo
+User=forgejo-git
+Group=forgejo-git
+Environment=HOME=/var/lib/forgejo-git
+Environment=FORGEJO_WORK_DIR=/var/lib/forgejo-git
+WorkingDirectory=/var/lib/forgejo-git
 Environment=GIT_TEMPLATE_DIR=/usr/share/git-core/templates
 Environment=GIT_EXEC_PATH=/usr/lib/git-core
 # vendored git (Debian bullseye 2.30.2) at standard Debian paths — TOS base
 # has no git; Forgejo requires it for all repository operations
-ExecStart=/usr/local/forgejo/bin/forgejo --config /etc/forgejo/app.ini
+ExecStart=/usr/local/forgejo-git/bin/forgejo --config /etc/forgejo-git/app.ini
 TimeoutStartSec=60
 TimeoutStopSec=15
 
@@ -36,9 +36,9 @@ RestrictSUIDSGID=true
 RemoveIPC=true
 SystemCallArchitectures=native
 
-# state (db/repositories/logs) under /var/lib/forgejo; the install wizard
+# state (db/repositories/logs) under /var/lib/forgejo-git; the install wizard
 # rewrites /etc/forgejo/app.ini on first run
-ReadWritePaths=/var/lib/forgejo /etc/forgejo
+ReadWritePaths=/var/lib/forgejo-git /etc/forgejo-git
 
 LimitNOFILE=65536
 

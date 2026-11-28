@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-APPID="forgejo"
+APPID="forgejo-git"
 case "$1" in
     remove|deconfigure)
         systemctl stop "forgejo.service" 2>/dev/null || true

@@ -6,9 +6,9 @@ Checks (per platform):
   - control.tar members live at the tar ROOT (./control — not ./DEBIAN/control)
   - control fields: Package / Version / Architecture match the build
   - payload: platform-mandated metadata layout
-    usr/local/forgejo/{config.ini, forgejo.lang, images/icons/forgejo.svg}
+    usr/local/forgejo/{config.ini, forgejo-git.lang, images/icons/forgejo-git.svg}
     + forgejo binary (ELF machine per platform) + vendored git (ELF, exec bit)
-    + unit + /etc/forgejo/app.ini seed + doc files
+    + unit + /etc/forgejo-git/app.ini seed + doc files
   - app.ini port must be 18251, DISABLE_SSH true, INSTALL_LOCK false
   - unit needles: port, vendored git env, hardened flags
 
@@ -25,20 +25,20 @@ import tarfile
 ELF_MACHINE = {"x86_64": 0x3E, "aarch64": 0xB7}
 
 REQUIRED_FILES = [
-    "./usr/local/forgejo/bin/forgejo",
-    "./usr/local/forgejo/config.ini",
-    "./usr/local/forgejo/forgejo.lang",
-    "./usr/local/forgejo/images/icons/forgejo.svg",
-    "./usr/local/forgejo/init.d/forgejo.service",
-    "./usr/local/forgejo/packaging-extras/app.ini",
-    "./usr/local/forgejo/LICENSE",
-    "./etc/forgejo/app.ini",
-    "./lib/systemd/system/forgejo.service",
+    "./usr/local/forgejo-git/bin/forgejo",
+    "./usr/local/forgejo-git/config.ini",
+    "./usr/local/forgejo-git/forgejo-git.lang",
+    "./usr/local/forgejo-git/images/icons/forgejo-git.svg",
+    "./usr/local/forgejo-git/init.d/forgejo-git.service",
+    "./usr/local/forgejo-git/packaging-extras/app.ini",
+    "./usr/local/forgejo-git/LICENSE",
+    "./etc/forgejo-git/app.ini",
+    "./lib/systemd/system/forgejo-git.service",
     "./usr/bin/git",
     "./usr/lib/git-core/git-receive-pack",
     "./usr/share/git-core/templates/info/exclude",
-    "./usr/share/doc/forgejo/copyright",
-    "./usr/share/doc/forgejo/changelog.gz",
+    "./usr/share/doc/forgejo-git/copyright",
+    "./usr/share/doc/forgejo-git/changelog.gz",
 ]
 
 
@@ -52,7 +52,7 @@ def main() -> int:
     version = sys.argv[3] if len(sys.argv) > 3 else None
     if platform not in ELF_MACHINE:
         return err(f"unknown platform {platform}")
-    app_id = "forgejo"
+    app_id = "forgejo-git"
 
     data = open(deb, "rb").read()
     if data[:8] != b"!<arch>\n":
@@ -99,7 +99,7 @@ def main() -> int:
                 return err(f"data.tar missing {need}")
 
         # both binaries: ELF machine + exec bit
-        for path in ("./usr/local/forgejo/bin/forgejo", "./usr/bin/git"):
+        for path in ("./usr/local/forgejo-git/bin/forgejo", "./usr/bin/git"):
             m = payloads[path]
             if not m.isfile():
                 return err(f"{path} is not a regular file")
@@ -115,15 +115,15 @@ def main() -> int:
                            f"0x{ELF_MACHINE[platform]:x} ({platform})")
 
         # config.ini sanity + platform wiring
-        cfg = json.loads(tf.extractfile("./usr/local/forgejo/config.ini").read().decode())
+        cfg = json.loads(tf.extractfile("./usr/local/forgejo-git/config.ini").read().decode())
         if cfg.get("platform") != platform:
             return err(f"config.ini platform != {platform}: {cfg.get('platform')}")
         if "18251" not in cfg.get("path", ""):
             return err(f"config.ini path port != 18251: {cfg.get('path')}")
 
         # seed config sanity (both copies identical)
-        seed = tf.extractfile("./etc/forgejo/app.ini").read()
-        seed2 = tf.extractfile("./usr/local/forgejo/packaging-extras/app.ini").read()
+        seed = tf.extractfile("./etc/forgejo-git/app.ini").read()
+        seed2 = tf.extractfile("./usr/local/forgejo-git/packaging-extras/app.ini").read()
         if seed != seed2:
             return err("app.ini seed copies drifted (/etc vs app dir)")
         text = seed.decode()
@@ -133,10 +133,10 @@ def main() -> int:
                 return err(f"app.ini missing `{needle}`")
 
         # unit needles
-        unit = tf.extractfile("./lib/systemd/system/forgejo.service").read().decode()
-        for needle in ("--config /etc/forgejo/app.ini",
-                       "WorkingDirectory=/var/lib/forgejo",
-                       "FORGEJO_WORK_DIR=/var/lib/forgejo",
+        unit = tf.extractfile("./lib/systemd/system/forgejo-git.service").read().decode()
+        for needle in ("--config /etc/forgejo-git/app.ini",
+                       "WorkingDirectory=/var/lib/forgejo-git",
+                       "FORGEJO_WORK_DIR=/var/lib/forgejo-git",
                        "GIT_EXEC_PATH=/usr/lib/git-core",
                        "NoNewPrivileges=true"):
             if needle not in unit:

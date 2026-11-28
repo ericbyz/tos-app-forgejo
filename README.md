@@ -12,7 +12,7 @@
 | 应用 ID | `forgejo` |
 | 应用形态 | deb 类 · open_path(外开浏览器标签)· 端口模式 |
 | Web UI | `http://<NAS>:18251`(首次访问进入安装向导:sqlite + 管理员账号) |
-| 数据目录 | `/var/lib/forgejo`(data/ 仓库与 db、log/、custom/) |
+| 数据目录 | `/var/lib/forgejo-git`(data/ 仓库与 db、log/、custom/) |
 | 配置 | `/etc/forgejo/app.ini`(种子;向导会改写,`INSTALL_LOCK=false`) |
 | **vendored git** | Ubuntu jammy **git 2.34.1**(TOS 基座无 git 且 Forgejo 17 要求 ≥2.34.1;GLIBC 符号审查最高 2.34 ≤ TOS 2.35)置于 `/usr/bin/git` + `/usr/lib/git-core` + `/usr/share/git-core/templates`,卸载(purge)随包清理 |
 | 版本 | v17.0.2(见 [UPSTREAM](UPSTREAM) 锁定) |

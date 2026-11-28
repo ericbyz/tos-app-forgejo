@@ -12,10 +12,10 @@
 # (Ubuntu jammy) -> stage payload -> pack .deb -> unpack + verify
 #
 # Layout:
-#   /usr/local/forgejo/bin/forgejo            upstream binary (xz-decompressed, verbatim)
-#   /usr/local/forgejo/{config.ini, forgejo.lang, images/icons/forgejo.svg}
-#   /usr/local/forgejo/packaging-extras/app.ini  seed config (copied to /etc by postinst)
-#   /etc/forgejo/app.ini                      seed config (written by postinst; wizard rewrites)
+#   /usr/local/forgejo-git/bin/forgejo            upstream binary (xz-decompressed, verbatim)
+#   /usr/local/forgejo-git/{config.ini, forgejo-git.lang, images/icons/forgejo-git.svg}
+#   /usr/local/forgejo-git/packaging-extras/app.ini  seed config (copied to /etc by postinst)
+#   /etc/forgejo-git/app.ini                      seed config (written by postinst; wizard rewrites)
 #   /var/lib/forgejo                          state root (db/repositories/logs/data)
 #   /usr/bin/git + /usr/lib/git-core + /usr/share/git-core/templates
 #                                             vendored git (TOS base has none)
@@ -36,7 +36,7 @@ while IFS='=' read -r key value; do
     PIN["${key}"]="${value}"
 done < UPSTREAM
 
-APP_ID="forgejo"
+APP_ID="forgejo-git"
 VERSION="${PIN[UPSTREAM_VERSION]}"
 TAG="${PIN[UPSTREAM_TAG]}"
 
@@ -199,9 +199,9 @@ build_platform() {
                   "${staging}/usr/local/${APP_ID}" "${staging}"
     install -m 644 LICENSE "${staging}/usr/local/${APP_ID}/LICENSE"
     install -m 644 config.ini "${staging}/usr/local/${APP_ID}/config.ini"
-    install -m 644 forgejo.lang "${staging}/usr/local/${APP_ID}/forgejo.lang"
-    install -m 644 images/icons/forgejo.svg "${staging}/usr/local/${APP_ID}/images/icons/forgejo.svg"
-    install -m 644 init.d/forgejo.service "${staging}/usr/local/${APP_ID}/init.d/forgejo.service"
+    install -m 644 forgejo-git.lang "${staging}/usr/local/${APP_ID}/forgejo-git.lang"
+    install -m 644 images/icons/forgejo-git.svg "${staging}/usr/local/${APP_ID}/images/icons/forgejo-git.svg"
+    install -m 644 init.d/forgejo-git.service "${staging}/usr/local/${APP_ID}/init.d/forgejo-git.service"
 
     # seed config: shipped inside the app dir (forensic copy) + staged at /etc
     install -m 644 packaging-extras/app.ini \
@@ -209,7 +209,7 @@ build_platform() {
     install -m 644 packaging-extras/app.ini "${staging}/etc/${APP_ID}/app.ini"
 
     # systemd unit (live path)
-    install -m 644 init.d/forgejo.service "${staging}/lib/systemd/system/forgejo.service"
+    install -m 644 init.d/forgejo-git.service "${staging}/lib/systemd/system/forgejo-git.service"
 
     # Debian doc files (AGPL redistribution obligations — see NOTICE)
     cat > "${staging}/usr/share/doc/${APP_ID}/copyright" <<EOF
@@ -221,7 +221,7 @@ Source: ${PIN[UPSTREAM_REPO]}
 Files: *
 Copyright: $(date +%Y) Forgejo contributors
 License: AGPL-3.0
- The complete AGPL-3.0 text ships in /usr/local/forgejo/LICENSE and in the
+ The complete AGPL-3.0 text ships in /usr/local/forgejo-git/LICENSE and in the
  packaging repository (LICENSE). Source code:
  ${PIN[UPSTREAM_REPO]}.
 
@@ -247,7 +247,7 @@ EOF
     python3 - "$staging" "${dpkg_arch}" "${platform}" <<'PYEOF'
 import json, sys
 staging, dpkg_arch, platform = sys.argv[1], sys.argv[2], sys.argv[3]
-app_root = f"{staging}/usr/local/forgejo"
+app_root = f"{staging}/usr/local/forgejo-git"
 cfg = json.load(open(f"{app_root}/config.ini", encoding="utf-8"))
 cfg["platform"] = platform
 with open(f"{app_root}/config.ini", "w", encoding="utf-8", newline="\n") as f:

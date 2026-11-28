@@ -89,18 +89,18 @@ def main() -> int:
         err("forgejo must use open_path mode (web UI port)")
 
     # service unit consistency with config.ini port + inbound-disable rationale
-    svc_path = "init.d/forgejo.service"
+    svc_path = "init.d/forgejo-git.service"
     if not os.path.exists(svc_path):
         err(f"missing {svc_path}")
     else:
         svc = open(svc_path, encoding="utf-8").read()
-        if web_port is not None and f"-config /etc/forgejo/app.ini" not in svc:
+        if web_port is not None and f"-config /etc/forgejo-git/app.ini" not in svc:
             err(f"{svc_path}: ExecStart must point at the seeded app.ini")
-        if "WorkingDirectory=/var/lib/forgejo" not in svc:
-            err(f"{svc_path}: WorkingDirectory must be /var/lib/forgejo (state root)")
+        if "WorkingDirectory=/var/lib/forgejo-git" not in svc:
+            err(f"{svc_path}: WorkingDirectory must be /var/lib/forgejo-git (state root)")
         if "User=forgejo" not in svc:
             err(f"{svc_path}: must run as the dedicated forgejo user")
-        if "FORGEJO_WORK_DIR=/var/lib/forgejo" not in svc:
+        if "FORGEJO_WORK_DIR=/var/lib/forgejo-git" not in svc:
             err(f"{svc_path}: FORGEJO_WORK_DIR must pin the state root")
         if "GIT_EXEC_PATH=/usr/lib/git-core" not in svc:
             err(f"{svc_path}: vendored git exec path must be wired (TOS has no git)")

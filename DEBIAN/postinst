@@ -2,7 +2,7 @@
 # Post-installation script — runs after the package is installed
 set -e
 
-APPID="forgejo"
+APPID="forgejo-git"
 APP_DIR="/usr/local/${APPID}"
 DATA_DIR="/var/lib/${APPID}"
 CONF_DIR="/etc/${APPID}"
@@ -19,13 +19,17 @@ chown -R "${APPID}:${APPID}" "${DATA_DIR}" 2>/dev/null || true
 chown "${APPID}:${APPID}" "${CONF_DIR}" 2>/dev/null || true
 chmod 750 "${DATA_DIR}" 2>/dev/null || true
 
-# seed app.ini once (never clobber an existing install).
-# NOTE: do NOT use coreutils `install` here — TOS ships /usr/sbin/install
-# (its own app-registration tool) which shadows it in PATH and rejects -m.
-if [ ! -f "${CONF_DIR}/app.ini" ]; then
-    cp "${APP_DIR}/packaging-extras/app.ini" "${CONF_DIR}/app.ini" 2>/dev/null || true
-    chmod 640 "${CONF_DIR}/app.ini" 2>/dev/null || true
-    chown "${APPID}:${APPID}" "${CONF_DIR}/app.ini" 2>/dev/null || true
+# seed app.ini only when missing (upgrades keep the user's config), but
+# ALWAYS enforce ownership/mode — dpkg lands the staged copy as root:root
+# before this script runs. NOTE: do NOT use coreutils `install` here — TOS
+# ships /usr/sbin/install (its own app-registration tool) which shadows it
+# in PATH and rejects -m.
+if [ ! -f "${CONF_DIR}/app.ini" ] && [ -f "${APP_DIR}/packaging-extras/app.ini" ]; then
+    cp "${APP_DIR}/packaging-extras/app.ini" "${CONF_DIR}/app.ini"
+fi
+if [ -f "${CONF_DIR}/app.ini" ]; then
+    chown "${APPID}:${APPID}" "${CONF_DIR}/app.ini" || true
+    chmod 640 "${CONF_DIR}/app.ini" || true
 fi
 
 case "$1" in

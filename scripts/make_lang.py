@@ -55,4 +55,4 @@ def main(out_path):
     print("wrote", out_path, len(ORDER), "locales")
 
 if __name__ == "__main__":
-    main("forgejo.lang")
+    main("forgejo-git.lang")

@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
-APPID="forgejo"
+APPID="forgejo-git"
 if [ "$1" = "purge" ]; then
-    systemctl stop "forgejo.service" 2>/dev/null || true
+    systemctl stop "forgejo-git.service" 2>/dev/null || true
     id -u "${APPID}" >/dev/null 2>&1 && userdel "${APPID}" 2>/dev/null || true
-    rm -rf /var/lib/forgejo /etc/forgejo /usr/local/forgejo 2>/dev/null || true
+    rm -rf /var/lib/forgejo /etc/forgejo /usr/local/forgejo-git 2>/dev/null || true
     # vendored git files (standard Debian paths) — only remove what we shipped
     rm -f /usr/bin/git /usr/bin/git-receive-pack /usr/bin/git-upload-pack 2>/dev/null || true
     rm -rf /usr/lib/git-core /usr/share/git-core 2>/dev/null || true
-    rm -f /etc/systemd/system/forgejo.service 2>/dev/null || true
+    rm -f /etc/systemd/system/forgejo-git.service 2>/dev/null || true
     systemctl daemon-reload 2>/dev/null || true
 fi
 exit 0
