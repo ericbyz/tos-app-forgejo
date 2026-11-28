@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+APPID="forgejo"
+case "$1" in
+    remove|deconfigure)
+        systemctl stop "forgejo.service" 2>/dev/null || true
+        systemctl disable "forgejo.service" 2>/dev/null || true
+        ;;
+    upgrade|failed-upgrade) ;;
+    *) ;;
+esac
+exit 0

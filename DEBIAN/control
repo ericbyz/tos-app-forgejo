@@ -1,0 +1,16 @@
+Package: forgejo
+Version: 17.0.2
+Architecture: amd64
+Section: net
+Priority: optional
+Maintainer: ericbyz <ericbyz@users.noreply.github.com>
+Depends: systemd
+Description: Forgejo - beyond coding. We forge (git server)
+ Forgejo is a self-hosted git service (soft fork of Gitea): repositories,
+ issues, pull requests, wiki and actions, with a web UI at
+ http://<NAS>:18251. Uses bundled sqlite (zero external database). Ships a
+ vendored git 2.34.1 (Ubuntu jammy, standard Debian paths) because the
+ TOS base system has no git and Forgejo requires it for repository
+ operations. First visit opens the install wizard (sqlite, admin account).
+ Upstream project: https://codeberg.org/forgejo/forgejo (AGPL-3.0),
+ packaged unmodified.

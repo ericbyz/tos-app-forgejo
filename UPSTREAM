@@ -1,0 +1,33 @@
+# Upstream project pin — single source of truth for reproducible builds.
+# forgejo is packaged unmodified from upstream forgejo/forgejo (AGPL-3.0),
+# Codeberg release .xz assets (upstream ships official .sha256 companions —
+# verified at fetch time).
+#
+# VENDORED DEPENDENCY (listmonk-bundled-postgres precedent):
+# TOS 7 base has NO git binary; Forgejo 17 requires git >= 2.34.1. We vendor
+# Ubuntu jammy git 2.34.1 (build target glibc 2.35 == TOS base; GLIBC symbol
+# audit: max ref 2.34, no 2.36+ needs — domoticz/nanomq trap avoided) at the
+# standard Debian paths /usr/bin/git + /usr/lib/git-core +
+# /usr/share/git-core/templates, extracted from the pinned debs below
+# (amd64 = archive.ubuntu.com, arm64 = ports.ubuntu.com). Runtime libs
+# (libcurl/libexpat/libz/libpcre2) verified present on TOS base.
+
+UPSTREAM_REPO=https://codeberg.org/forgejo/forgejo
+UPSTREAM_LICENSE=AGPL-3.0
+
+UPSTREAM_TAG=v17.0.2
+UPSTREAM_VERSION=17.0.2
+
+# Codeberg release assets (xz-compressed official binaries + upstream sha256)
+ASSET_x86_64=forgejo-17.0.2-linux-amd64.xz
+SHA256_x86_64=568a7c79a4a4dbbbc3136f4c1e989fa63375ed00480c65e62b808d89c5ee8660
+ASSET_aarch64=forgejo-17.0.2-linux-arm64.xz
+SHA256_aarch64=fa294dc8cb03311d6f5d39d298040d13822a800e48755c45958a504b692d6ec0
+
+# vendored git (Ubuntu jammy 2.34.1, binary + git-core helpers + templates)
+GIT_ASSET_x86_64=git_2.34.1-1ubuntu1.18_amd64.deb
+GIT_URL_x86_64=http://archive.ubuntu.com/ubuntu/pool/main/g/git/
+GIT_SHA256_x86_64=9551f894b8acd4a748ecec4a63678e359b9f05d2bbe7227584e2b9e8bb42ef88
+GIT_ASSET_aarch64=git_2.34.1-1ubuntu1.18_arm64.deb
+GIT_URL_aarch64=http://ports.ubuntu.com/ubuntu-ports/pool/main/g/git/
+GIT_SHA256_aarch64=8b556183df58b84a4de75cee5ed584391e779355cec9b2b07a6c4e265cf5ef39

@@ -1,0 +1,45 @@
+#!/bin/bash
+# Post-installation script — runs after the package is installed
+set -e
+
+APPID="forgejo"
+APP_DIR="/usr/local/${APPID}"
+DATA_DIR="/var/lib/${APPID}"
+CONF_DIR="/etc/${APPID}"
+
+if ! id -u "${APPID}" > /dev/null 2>&1; then
+    useradd --system --no-create-home --shell /usr/sbin/nologin "${APPID}" 2>/dev/null || true
+fi
+
+chown -R "${APPID}:${APPID}" "${APP_DIR}" 2>/dev/null || true
+
+# state root (db/repositories/logs/app data) + writable seed config
+mkdir -p "${DATA_DIR}/data" "${DATA_DIR}/log" "${CONF_DIR}" 2>/dev/null || true
+chown -R "${APPID}:${APPID}" "${DATA_DIR}" 2>/dev/null || true
+chown "${APPID}:${APPID}" "${CONF_DIR}" 2>/dev/null || true
+chmod 750 "${DATA_DIR}" 2>/dev/null || true
+
+# seed app.ini once (never clobber an existing install).
+# NOTE: do NOT use coreutils `install` here — TOS ships /usr/sbin/install
+# (its own app-registration tool) which shadows it in PATH and rejects -m.
+if [ ! -f "${CONF_DIR}/app.ini" ]; then
+    cp "${APP_DIR}/packaging-extras/app.ini" "${CONF_DIR}/app.ini" 2>/dev/null || true
+    chmod 640 "${CONF_DIR}/app.ini" 2>/dev/null || true
+    chown "${APPID}:${APPID}" "${CONF_DIR}/app.ini" 2>/dev/null || true
+fi
+
+case "$1" in
+    configure)
+        if [ -n "$2" ]; then
+            echo "${APPID}: upgrading from version $2 (state in ${DATA_DIR} preserved)"
+        fi
+        systemctl daemon-reload 2>/dev/null || true
+        systemctl enable "forgejo.service" 2>/dev/null || true
+        systemctl start "forgejo.service" 2>/dev/null || true
+        ;;
+    *) ;;
+esac
+
+echo "${APPID} installed successfully."
+echo "  web UI: http://<NAS>:18251 (first visit opens the install wizard — sqlite, admin account)"
+exit 0

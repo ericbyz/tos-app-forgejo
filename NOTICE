@@ -1,0 +1,24 @@
+Forgejo TOS packaging (this repository)
+Copyright (c) 2026 ericbyz
+Packaging layer licensed under MIT.
+
+Contains unmodified binaries of:
+  Forgejo https://codeberg.org/forgejo/forgejo
+  Copyright (c) Forgejo contributors
+  Licensed under GNU Affero General Public License v3.0 (AGPL-3.0).
+  The complete license text ships in /usr/local/forgejo/LICENSE.
+  Source code: https://codeberg.org/forgejo/forgejo (tag v17.0.2)
+
+Also contains vendored binaries of:
+  git 2.34.1 (Ubuntu jammy 2.34.1-1ubuntu1.18)
+  Copyright (c) 2005-2022 Git contributors
+  Licensed under GNU General Public License v2.0 (GPL-2.0).
+  Installed at the standard Debian paths (/usr/bin/git, /usr/lib/git-core,
+  /usr/share/git-core/templates) because the TOS base system has no git and
+  Forgejo requires it. Source:
+  http://archive.ubuntu.com/ubuntu/pool/main/g/git/
+  http://ports.ubuntu.com/ubuntu-ports/pool/main/g/git/
+
+AGPL-3.0 obligations: the packaged upstream binaries are unmodified; the
+corresponding sources are publicly available at the upstream repositories
+pinned in UPSTREAM.

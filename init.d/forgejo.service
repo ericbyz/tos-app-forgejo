@@ -1,0 +1,46 @@
+[Unit]
+Description=Forgejo - beyond coding. We forge (git server) (TOS)
+After=network.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=forgejo
+Group=forgejo
+Environment=HOME=/var/lib/forgejo
+Environment=FORGEJO_WORK_DIR=/var/lib/forgejo
+WorkingDirectory=/var/lib/forgejo
+Environment=GIT_TEMPLATE_DIR=/usr/share/git-core/templates
+Environment=GIT_EXEC_PATH=/usr/lib/git-core
+# vendored git (Debian bullseye 2.30.2) at standard Debian paths — TOS base
+# has no git; Forgejo requires it for all repository operations
+ExecStart=/usr/local/forgejo/bin/forgejo --config /etc/forgejo/app.ini
+TimeoutStartSec=60
+TimeoutStopSec=15
+
+# Security hardening (TOS 7 review requires NoNewPrivileges/ProtectSystem/ProtectHome;
+# Restart= and MemoryDenyWriteExecute= intentionally omitted — service lifecycle is
+# platform-managed and Go JIT-adjacent mmaps crash under MDWE, go2rtc precedent)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RemoveIPC=true
+SystemCallArchitectures=native
+
+# state (db/repositories/logs) under /var/lib/forgejo; the install wizard
+# rewrites /etc/forgejo/app.ini on first run
+ReadWritePaths=/var/lib/forgejo /etc/forgejo
+
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

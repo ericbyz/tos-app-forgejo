@@ -1,0 +1,4 @@
+build/
+.upstream-cache/
+*.deb
+*.sha256
